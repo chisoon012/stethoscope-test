@@ -63,7 +63,7 @@ main.wide{max-width:1240px}
 .spread button:hover{transform:translateY(-8px)}
 .face{width:150px;height:226px;border-radius:16px;background:var(--card);border:1.5px solid var(--gold);box-shadow:0 20px 44px rgba(47,72,88,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;animation:flip .6s ease}
 .face b{font:600 24px 'Noto Sans TC',sans-serif}.face i{font:500 11px 'Quicksand',sans-serif;font-style:normal;letter-spacing:.14em;color:#6E8796}
-.face.rev .fn{transform:rotate(180deg)}.fn{display:flex;flex-direction:column;align-items:center;gap:6px}
+.face.rev .fn{transform:none}.fn{display:flex;flex-direction:column;align-items:center;gap:6px}
 @keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
 
 /* chat */

@@ -7,6 +7,9 @@ const path = require('path');
 const PORT = process.env.PORT || 8080;
 const KEY = process.env.GEMINI_API_KEY || process.env.API_KEY || '';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
+// 主模型忙碌或不可用時，依序改用備用模型
+const MODELS = [...new Set([MODEL, 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'])];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const ADMIN_CODE = process.env.ADMIN_CODE || '';
 const PUBLIC = fs.existsSync(path.join(__dirname, 'public')) ? path.join(__dirname, 'public') : __dirname;
 
@@ -48,13 +51,23 @@ async function gemini(ctx, messages) {
     else contents.push({ role, parts: [{ text }] });
   }
   if (!contents.length || contents[0].role !== 'user') contents.unshift({ role: 'user', parts: [{ text: '（使用者進入聊天室）' }] });
-  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(MODEL) + ':generateContent', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt(ctx) }] }, contents, generationConfig: { temperature: 0.8 } })
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data.error && data.error.message) || ('HTTP ' + res.status));
+  const payload = JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt(ctx) }] }, contents, generationConfig: { temperature: 0.8 } });
+  let data = null, lastErr = '';
+  outer: for (const model of MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KEY }, body: payload
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok) { data = d; break outer; }
+      lastErr = (d.error && d.error.message) || ('HTTP ' + res.status);
+      console.error('[gemini]', model, res.status, lastErr);
+      if (res.status === 503 || res.status === 429 || res.status === 500) { if (attempt === 0) { await sleep(1200); continue; } break; }
+      if (res.status === 404 || res.status === 400 && /model/i.test(lastErr)) break;
+      throw new Error(lastErr);
+    }
+  }
+  if (!data) throw new Error(lastErr || '模型暫時忙碌');
   const cand = (data.candidates || [])[0];
   const text = cand && cand.content && (cand.content.parts || []).map((p) => p.text || '').join('').trim();
   if (!text) return '謝謝你願意說出來。我很在意你現在的狀況，如果此刻很難受，可以撥 1925 安心專線（24 小時、免費），也可以繼續跟我說。';
@@ -124,6 +137,6 @@ http.createServer(async (req, res) => {
     });
   } catch (e) {
     console.error(e);
-    json(res, 500, { error: '伺服器暫時連不上 AI：' + e.message });
+    json(res, 500, { error: /demand|overload|unavailable|忙碌/i.test(e.message) ? 'AI 目前使用的人比較多，請過幾秒再傳一次' : '伺服器暫時連不上 AI：' + e.message });
   }
 }).listen(PORT, () => console.log('Stethoscope 已啟動： http://localhost:' + PORT + (KEY ? '（Gemini：' + MODEL + '）' : '（測試模式：未設定 GEMINI_API_KEY）')));
