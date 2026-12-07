@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stethoscope</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <nav class="topnav" aria-label="主要導覽">
+    <a class="logo" href="#chat"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="2.6" fill="#9FB6C6"/><circle cx="5" cy="8" r="1.2" fill="#6FB09A"/><circle cx="23" cy="6" r="1.4" fill="#9FB6C6"/><circle cx="21" cy="22" r="1" fill="#2F4858"/><path d="M14 4v4M14 20v4M4 14h4M20 14h4" stroke="#9FB6C6" stroke-width="1" stroke-linecap="round" opacity=".6"/></svg>Stethoscope</a>
+    <div class="tabsnav" id="tabsnav">
+      <a class="nl" href="#chat" data-r="chat">我想聊聊</a>
+      <a class="nl" href="#stories" data-r="stories">過來人故事</a>
+      <a class="nl" href="#check" data-r="check">心理測驗</a>
+      <a class="nl" href="#map" data-r="map">安心地圖</a>
+      <a class="nl" href="#qa" data-r="qa">諮商解惑站</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px"><button class="helpq" id="guideBtn" type="button" aria-label="網站導覽">?</button><button class="human" id="humanBtn" type="button">需要真人陪伴</button></div>
+  </nav>
+</header>
+<main id="app"></main>
+<div id="layer"></div>
+<div id="mini" class="mini" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
