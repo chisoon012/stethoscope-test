@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 8080;
 const KEY = process.env.GEMINI_API_KEY || process.env.API_KEY || '';
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
 const ADMIN_CODE = process.env.ADMIN_CODE || '';
-const PUBLIC = path.join(__dirname, 'public');
+const PUBLIC = fs.existsSync(path.join(__dirname, 'public')) ? path.join(__dirname, 'public') : __dirname;
 
 const sessions = new Map(); // id -> 案件摘要（只存在記憶體，重新啟動會清空）
 const hits = new Map();     // ip -> 最近請求時間
