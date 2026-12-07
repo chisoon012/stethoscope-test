@@ -172,7 +172,13 @@ function renderChatArea() {
       chat.session = newSession('塔羅破冰', c.name + (chat.rev ? '（逆位）' : '') + (chat.q ? '・' + chat.q.slice(0, 20) : ''));
       chat.msgs.push({ t: 'reading' });
       chat.msgs.push({ t: 'seed', text: '我抽好牌了，想聽聽這張牌對我的問題說了什麼。' });
-      saveChat(); report(); renderChatArea(); aiTurn();
+      const dq = detect(chat.q || '');
+      const s = chat.session;
+      s.keywords = [...new Set(s.keywords.concat(dq.words))]; s.topics = [...new Set(s.topics.concat(dq.topics))];
+      if (dq.crisis) s.level = '危機'; else if (dq.pro) s.level = '轉介心理師';
+      if (dq.crisis) { chat.crisis = true; chat.offered = true; s.excerpt = (chat.q || '').slice(0, 40); }
+      saveChat(); report(); renderChatArea();
+      aiTurn().then(() => { if (dq.crisis) { chat.msgs.push({ t: 'crisis' }); } else if (dq.pro && !chat.offered) { chat.offered = true; chat.msgs.push({ t: 'offer' }); } saveChat(); renderChatLog(); });
     };
     return;
   }
