@@ -112,7 +112,7 @@ async function sendMsg(text) {
   await aiTurn();
   if (d.crisis && !chat.crisis) { chat.crisis = true; chat.offered = true; chat.msgs.push({ t: 'crisis' }); }
   else if (d.pro && !chat.offered && !chat.crisis && !chat.transferred) { chat.offered = true; chat.msgs.push({ t: 'offer' }); }
-  else if (!chat.wrapped && !chat.crisis && !chat.transferred && !d.pro && (chat.userTurns >= 5 || s.level === '建議諮商')) { chat.wrapped = true; chat.msgs.push({ t: 'wrap', mapFirst: s.level === '建議諮商' }); }
+  else if (!chat.wrapped && !chat.crisis && !chat.transferred && !d.pro && (chat.userTurns >= 4 || s.level === '建議諮商')) { chat.wrapped = true; chat.msgs.push({ t: 'wrap', mapFirst: s.level === '建議諮商' }); }
   saveChat(); renderChatLog();
 }
 // 模擬的心理師（測試版由 AI 扮演，畫面上會標示「模擬」）
