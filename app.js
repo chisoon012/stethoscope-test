@@ -68,19 +68,27 @@ function report() { if (!chat.session) return; fetch('/api/session', { method: '
 
 let busy = false;
 async function askAI(onText) {
-  const body = { mode: chat.mode, q: chat.q, quiz: chat.quiz, card: chat.card != null ? { name: DECK[chat.card].name, en: DECK[chat.card].en, kw: DECK[chat.card].kw, meaning: chat.rev ? DECK[chat.card].rev : DECK[chat.card].up, rev: chat.rev } : null,
-    messages: chat.msgs.filter((m) => (m.t === 'me' || m.t === 'ai' || m.t === 'seed') && !m.live).map((m) => ({ role: m.t === 'ai' ? 'assistant' : 'user', content: m.text, seed: m.t === 'seed' || undefined })) };
+  const body = { role: chat.transferred ? 'therapist' : 'guide', pro: THERAPIST, mode: chat.mode, q: chat.q, quiz: chat.quiz, card: chat.card != null ? { name: DECK[chat.card].name, en: DECK[chat.card].en, kw: DECK[chat.card].kw, meaning: chat.rev ? DECK[chat.card].rev : DECK[chat.card].up, rev: chat.rev } : null,
+    messages: chat.msgs.filter((m) => (m.t === 'me' || m.t === 'ai' || m.t === 'seed') && !m.live).map((m) => ({ role: m.t === 'ai' ? 'assistant' : 'user', content: (chat.transferred && m.t === 'ai' && !m.pro ? '（這句是 AI 引導者先前說的）' : '') + m.text, seed: m.t === 'seed' || undefined })) };
   const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok || (r.headers.get('content-type') || '').includes('json')) { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '連線失敗'); onText(d.text || ''); return d.text || ''; }
   const reader = r.body.getReader(); const dec = new TextDecoder(); let full = '';
   for (;;) { const { value, done } = await reader.read(); if (done) break; full += dec.decode(value, { stream: true }); onText(full); }
   return full;
 }
+// 捲到最新一則，並讓它停在下方輸入框的上面（輸入框固定在底部，會蓋住最後一則）
+function scrollToEnd(smooth) {
+  const log = $('#log'); const last = log && log.lastElementChild; if (!last) return;
+  const comp = document.querySelector('.composer');
+  const room = window.innerHeight - (comp ? comp.offsetHeight + 28 : 24);
+  const top = window.scrollY + last.getBoundingClientRect().bottom - room;
+  if (top > window.scrollY + 2) window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+}
 let paintTimer = null;
-function paintLive() { if (paintTimer) return; paintTimer = setTimeout(() => { paintTimer = null; const el = document.querySelector('#log .live'); const m = chat.msgs.find((x) => x.live); if (el && m) { el.textContent = m.text; el.scrollIntoView({ block: 'nearest' }); } else renderChatLog(); }, 50); }
+function paintLive() { if (paintTimer) return; paintTimer = setTimeout(() => { paintTimer = null; const el = document.querySelector('#log .live'); const m = chat.msgs.find((x) => x.live); if (el && m) { el.textContent = m.text; scrollToEnd(false); } else renderChatLog(); }, 50); }
 async function aiTurn() {
   busy = true; renderChatLog();
-  const live = { t: 'ai', text: '', live: true };
+  const live = { t: 'ai', text: '', live: true, pro: !!chat.transferred || undefined };
   const onText = (full) => { if (!live.shown) { live.shown = true; chat.msgs.push(live); busy = false; renderChatLog(); } live.text = full; paintLive(); };
   try {
     try { await askAI(onText); }
@@ -107,11 +115,19 @@ async function sendMsg(text) {
   else if (!chat.wrapped && !chat.crisis && !chat.transferred && !d.pro && (chat.userTurns >= 5 || s.level === '建議諮商')) { chat.wrapped = true; chat.msgs.push({ t: 'wrap', mapFirst: s.level === '建議諮商' }); }
   saveChat(); renderChatLog();
 }
-function transfer() {
+// 模擬的心理師（測試版由 AI 扮演，畫面上會標示「模擬」）
+const THERAPIST = { name: '林予安', title: '諮商心理師' };
+async function transfer() {
+  if (chat.transferred) return;
   chat.transferred = true; chat.offered = true; chat.session.requested = true;
-  chat.msgs.push({ t: 'sys', text: '已為你轉介專業心理師。心理師上線後會在這段對話裡回覆你，你可以先繼續寫下想說的。（測試版：此步驟為示意）' });
   if (RANK.indexOf(chat.session.level) < 2) chat.session.level = '轉介心理師';
-  saveChat(); report(); renderChatLog();
+  chat.msgs.push({ t: 'sys', text: '正在為你連線專業心理師，剛剛的對話會一起帶過去，不用重講。（測試版：心理師由 AI 模擬）' });
+  saveChat(); report(); busy = true; renderChatLog();
+  await new Promise((r) => setTimeout(r, 2200));
+  chat.msgs.push({ t: 'sys', text: THERAPIST.name + ' ' + THERAPIST.title + ' 加入了對話' });
+  saveChat(); renderChatLog();
+  await new Promise((r) => setTimeout(r, 900));
+  await aiTurn();
 }
 
 // ============ 頁面：我想聊聊 ============
@@ -211,13 +227,14 @@ function renderChatLog() {
   const links = (first) => (first ? [['找附近資源', '#map'], ['做一份心理測驗', '#check'], ['看看過來人故事', '#stories']] : [['做一份心理測驗', '#check'], ['看看過來人故事', '#stories'], ['找附近資源', '#map']]).map(([l, h]) => `<a class="btn-l" href="${h}">${l}</a>`).join('');
   log.innerHTML = chat.msgs.map((m, i) => {
     if (m.t === 'me') return `<div class="msg me">${esc(m.text)}</div>`;
+    if (m.t === 'ai' && m.pro) return `<div class="pro-wrap"><span class="pro-name"><i>${THERAPIST.name[0]}</i>${THERAPIST.name}・${THERAPIST.title}<em>模擬</em></span><div class="msg ai pro${m.live ? ' live' : ''}">${esc(m.text)}</div></div>`;
     if (m.t === 'ai') return `<div class="msg ai${m.live ? ' live' : ''}">${esc(m.text)}</div>`;
     if (m.t === 'reading') { const c = DECK[chat.card]; if (!c) return ''; const mean = chat.rev ? c.rev : c.up;
       return `<div class="reading"><div class="face${chat.rev ? ' rev' : ''}"><div class="fn"><i>${esc(c.roman)}</i><b>${esc(c.name)}</b></div><span class="small">${chat.rev ? '逆位' : '正位'}</span></div>
       <div style="flex:1 1 260px;display:flex;flex-direction:column;gap:8px"><span class="eyebrow">YOUR READING</span><span class="small">關於「${esc(chat.q || '想看看最近的自己')}」・單張指引</span><strong style="font-weight:500">給你的指引・${esc(c.name)}（${chat.rev ? '逆位' : '正位'}）・${esc(c.kw)}</strong><p class="muted">${esc(mean)}</p><p class="small" style="margin:0">牌不會替你決定答案，但它也許照見了你心裡已經在意的事。</p></div></div>`; }
     if (m.t === 'sys') return `<div class="sys" role="status">${esc(m.text)}</div>`;
     if (m.t === 'crisis') return `<div class="ccard" role="alert"><strong>你現在不用一個人撐著</strong><p>有受過訓練的心理師可以馬上用文字陪你，不用開口，剛剛說過的話也不用再重講一次。</p>
-      ${chat.transferred ? '<p class="sys" style="align-self:stretch">已為你轉給真人心理師，他上線後會在這裡回覆你。</p>' : '<button class="btn" type="button" data-act="transfer">現在跟真人心理師聊</button>'}
+      ${chat.transferred ? '<p class="sys" style="align-self:stretch">已為你轉給心理師，他會在這段對話裡陪你。</p>' : '<button class="btn" type="button" data-act="transfer">現在跟真人心理師聊</button>'}
       <div class="row"><a class="btn-l" href="tel:1925">撥打 1925 安心專線（24 小時）</a><a class="btn-l" href="#map" data-act="crisismap">附近的免費心衛中心</a></div></div>`;
     if (m.t === 'offer') return chat.transferred || m.dismissed ? '' : `<div class="ccard"><strong>要不要讓專業心理師陪你聊？</strong><p>你提到的狀況，很值得由受過訓練的心理師一起陪你看。轉過去一樣是文字對談，剛剛說過的話${chat.card != null ? '和抽到的牌' : ''}都會一起帶過去。</p>
       <div class="row"><button class="btn" type="button" data-act="transfer">好，轉給心理師</button><button class="btn-l" type="button" data-act="dismiss" data-i="${i}">先繼續聊</button></div></div>`;
@@ -228,7 +245,7 @@ function renderChatLog() {
   log.querySelectorAll('[data-act=dismiss]').forEach((b) => b.onclick = () => { chat.msgs[+b.dataset.i].dismissed = true; saveChat(); renderChatLog(); });
   log.querySelectorAll('[data-act=crisismap]').forEach((b) => b.onclick = () => store.set('st_map_free', 1));
   const sb = $('#sendBtn'); if (sb) sb.disabled = busy;
-  if (log.lastElementChild) log.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  scrollToEnd(true);
 }
 
 // ============ 頁面：過來人故事 ============

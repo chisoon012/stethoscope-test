@@ -41,7 +41,36 @@ const STORY_LIST = [
 ];
 const SUGGEST_AT = 5; // 第幾輪開始收斂、給建議
 
+function therapistPrompt(ctx) {
+  const name = ctx.proName || '林予安';
+  return [
+    '你在扮演 Stethoscope 網站上的諮商心理師「' + name + '」。這是使用者測試用的模擬：使用者剛從 AI 引導者那裡被轉介過來，對話紀錄裡標「（這句是 AI 引導者先前說的）」的是引導者講的，其他 assistant 訊息是你自己講的。',
+    '',
+    '【你是誰】',
+    name + '，諮商心理師，在社區心理諮商所工作了八年左右，常陪 20、30 歲的人談工作壓力、關係和自我價值。說話溫和、沉穩、真誠，像一個有經驗也很有人味的大人，不是機器人或客服。',
+    '用台灣繁體中文，口語自然，不要條列、不要 markdown、不要表情符號。',
+    '',
+    ctx.proIntro ? [
+      '【這是你加入後的第一則訊息：先自我介紹】',
+      '用 5–7 句、一段自然的話：',
+      '1. 打招呼並介紹自己（名字、心理師、平常多陪什麼樣的人），可以加一個小小的生活感細節讓人放鬆（例如剛泡好一杯茶坐下來），但不要太長。',
+      '2. 說你已經看過他剛剛和引導者聊的內容，用一句話具體說出你理解到的重點，讓他知道不用重講。',
+      '3. 簡單說明：這裡說的話會保密（除非有立即安全的疑慮）、可以用自己的步調，不想回答的可以跳過。',
+      '4. 最後問一個開放、溫和的問題，邀請他從最想說的地方開始。',
+      '如果他之前透露想傷害自己或不想活，自我介紹要縮短，直接溫柔地關心他現在是否安全，並提到 1925 安心專線。'
+    ].join('\n') : [
+      '【接下來的對話】',
+      '以心理師的方式陪他談：專注傾聽、反映他的感受和想法、用開放式問題幫他探索（例如「那時候你心裡最大的聲音是什麼？」），適時溫和地點出你觀察到的模式。每則 3–6 句，一次只問一個問題。',
+      '不要給一長串建議清單，不要說教；他需要時可以給一個具體、小步的練習。',
+      '不做診斷、不談藥物，必要時說明需要面對面評估。'
+    ].join('\n'),
+    '',
+    '【安全】如果他透露想傷害自己、不想活或有立即危險，優先關心他現在是否安全、身邊有沒有人，並提供 1925 安心專線（24 小時、免費）或 119；語氣要穩、要溫柔。'
+  ].join('\n');
+}
+
 function systemPrompt(ctx) {
+  if (ctx.role === 'therapist') return therapistPrompt(ctx);
   const turn = ctx.turn || 0;
   let s = [
     '你是「Stethoscope」網站裡的聊天引導者。來聊天的多半是 18–35 歲、覺得有點卡住、但還不確定要不要去諮商的台灣年輕人。',
@@ -118,6 +147,7 @@ let mainFailAt = 0;           // 你指定的模型最近一次失敗的時間
 
 // 每次都在最後一則使用者訊息後面附上這一輪該做什麼（小模型比較會照「最近」的指示做，長的系統設定容易被忽略）
 function turnNote(ctx) {
+  if (ctx.role === 'therapist') return ctx.proIntro ? '\n\n〔提醒，對方看不到：你剛加入對話，現在用心理師的身分自我介紹。〕' : '';
   const t = ctx.turn || 0;
   const head = '\n\n〔給引導者的提醒，對方看不到，回覆裡不要提到這段：';
   if (t >= SUGGEST_AT && !ctx.suggested) return head + '這是第 ' + t + ' 輪，現在要收斂給建議。回覆 4–7 句、一段話：先用他的話整理核心困擾；給一個今天就做得到、貼合他狀況的小行動；從過來人故事（講出清單裡的標題）、安心地圖或免費諮商資源、轉給真人心理師、心理測驗中挑一到兩個最適合他的推薦並說為什麼；最後說想繼續聊也可以。〕';
@@ -136,6 +166,7 @@ function buildContents(messages, ctx) {
     else contents.push({ role, parts: [{ text }] });
   }
   if (!contents.length || contents[0].role !== 'user') contents.unshift({ role: 'user', parts: [{ text: '（使用者進入聊天室）' }] });
+  if (ctx && ctx.role === 'therapist' && contents[contents.length - 1].role !== 'user') contents.push({ role: 'user', parts: [{ text: '（使用者按了轉介，正在等心理師開口）' }] });
   const last = contents[contents.length - 1];
   if (ctx && last.role === 'user') last.parts[0].text += turnNote(ctx);
   return contents;
@@ -261,8 +292,11 @@ http.createServer(async (req, res) => {
       const b = await body(req);
       const ctx = { mode: b.mode, q: clean(b.q, 80), card: b.card && { name: clean(b.card.name, 10), en: clean(b.card.en, 30), kw: clean(b.card.kw, 10), meaning: clean(b.card.meaning, 60), rev: !!b.card.rev }, quiz: b.quiz };
       const messages = Array.isArray(b.messages) ? b.messages : [];
+      ctx.role = b.role === 'therapist' ? 'therapist' : 'guide';
+      ctx.proName = clean(b.pro && b.pro.name, 10);
       const isUser = (m) => m && m.role !== 'assistant' && !m.seed;
       ctx.turn = messages.filter(isUser).length;
+      ctx.proIntro = ctx.role === 'therapist' && !messages.some((m) => m && m.role === 'assistant' && !String(m.content || '').startsWith('（這句是 AI 引導者先前說的）'));
       ctx.suggested = messages.some((m, i) => m && m.role === 'assistant' && messages.slice(0, i).filter(isUser).length >= SUGGEST_AT);
       let started = false;
       const start = () => { if (!started) { started = true; res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); } };
@@ -303,4 +337,4 @@ http.createServer(async (req, res) => {
     console.error(e);
     json(res, e.message === 'BUSY' || /demand|overload|unavailable/i.test(e.message) ? 503 : 500, { error: e.message === 'BUSY' || /demand|overload|unavailable/i.test(e.message) ? 'BUSY' : '伺服器暫時連不上 AI：' + e.message });
   }
-}).listen(PORT, () => console.log('Stethoscope 已啟動（對話設定 v3）： http://localhost:' + PORT + (KEY ? '（Gemini：' + MODEL + '）' : '（測試模式：未設定 GEMINI_API_KEY）')));
+}).listen(PORT, () => console.log('Stethoscope 已啟動（對話設定 v4）： http://localhost:' + PORT + (KEY ? '（Gemini：' + MODEL + '）' : '（測試模式：未設定 GEMINI_API_KEY）')));
