@@ -84,21 +84,42 @@ function scrollToEnd(smooth) {
   const top = window.scrollY + last.getBoundingClientRect().bottom - room;
   if (top > window.scrollY + 2) window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
 }
-let paintTimer = null;
-function paintLive() { if (paintTimer) return; paintTimer = setTimeout(() => { paintTimer = null; const el = document.querySelector('#log .live'); const m = chat.msgs.find((x) => x.live); if (el && m) { el.textContent = m.text; scrollToEnd(false); } else renderChatLog(); }, 50); }
+let typing = false; // AI 還在打字時不能送出下一則，避免兩段回覆疊在一起
+// 把收到的文字用穩定的速度一個個顯示出來（Gemini 有時一次丟一大段、有時停一下，直接顯示會一頓一頓的）
+function typer(live) {
+  let target = '', shown = 0, timer = null, finished = false, onDone = null;
+  const el = () => document.querySelector('#log .live');
+  const step = () => {
+    const rem = target.length - shown;
+    if (rem > 0) {
+      shown += Math.max(1, Math.ceil(rem / 12));
+      live.text = target.slice(0, shown);
+      const e = el(); if (e) e.textContent = live.text; else renderChatLog();
+      scrollToEnd(false);
+    } else if (finished) { clearInterval(timer); timer = null; if (onDone) onDone(); }
+  };
+  return {
+    push(full) { target = full; if (!timer) timer = setInterval(step, 30); },
+    finish() { finished = true; return new Promise((r) => { if (!timer) return r(); onDone = r; }); },
+    stop() { if (timer) clearInterval(timer); timer = null; live.text = target; }
+  };
+}
 async function aiTurn() {
-  busy = true; renderChatLog();
+  busy = true; typing = true; renderChatLog();
   const live = { t: 'ai', text: '', live: true, pro: !!chat.transferred || undefined };
-  const onText = (full) => { if (!live.shown) { live.shown = true; chat.msgs.push(live); busy = false; renderChatLog(); } live.text = full; paintLive(); };
+  const ty = typer(live);
+  const onText = (full) => { if (!live.shown) { live.shown = true; chat.msgs.push(live); busy = false; renderChatLog(); } ty.push(full); };
   try {
     try { await askAI(onText); }
     catch (e) { if (e.message !== 'BUSY' || live.shown) throw e; await new Promise((r) => setTimeout(r, 2500)); await askAI(onText); }
+    await ty.finish();
     if (!live.shown) { live.text = '…'; chat.msgs.push(live); }
   } catch (e) {
+    ty.stop();
     const msg = e.message === 'BUSY' ? 'AI 這會兒有點忙，等幾秒再傳一次就好，我還在這裡。' : '抱歉，我這邊暫時連不上（' + e.message + '）。你可以再傳一次，或先看看其他頁面。';
-    if (live.shown) live.text += '\n' + msg; else { live.text = msg; chat.msgs.push(live); }
+    if (live.shown) live.text += (live.text ? '\n' : '') + msg; else { live.text = msg; chat.msgs.push(live); }
   }
-  delete live.live; delete live.shown; busy = false; saveChat(); renderChatLog();
+  delete live.live; delete live.shown; busy = false; typing = false; saveChat(); renderChatLog();
 }
 async function sendMsg(text) {
   const d = detect(text);
@@ -219,7 +240,7 @@ function renderChatArea() {
     <form class="ask composer" id="sendForm"><label for="msg" hidden>輸入你想說的話</label><input id="msg" autocomplete="off" placeholder="想到什麼就寫什麼，一個詞也可以…"><button class="btn" type="submit" id="sendBtn">送出</button></form>
     <p class="small" style="text-align:center;margin-top:12px">引導者是 AI，不是心理師，也不會給診斷。若有立即危險，請撥 1925 安心專線或 119。</p>`;
   const rd = $('#redraw'); if (rd) rd.onclick = () => { if (chat.msgs.length > 2 && !confirmSwitch()) return; resetChat('tarot'); pageChat(); };
-  $('#sendForm').onsubmit = (e) => { e.preventDefault(); const t = $('#msg').value.trim(); if (!t || busy) return; $('#msg').value = ''; sendMsg(t); };
+  $('#sendForm').onsubmit = (e) => { e.preventDefault(); const t = $('#msg').value.trim(); if (!t || busy || typing) return; $('#msg').value = ''; sendMsg(t); };
   renderChatLog();
 }
 function renderChatLog() {
@@ -244,7 +265,7 @@ function renderChatLog() {
   log.querySelectorAll('[data-act=transfer]').forEach((b) => b.onclick = transfer);
   log.querySelectorAll('[data-act=dismiss]').forEach((b) => b.onclick = () => { chat.msgs[+b.dataset.i].dismissed = true; saveChat(); renderChatLog(); });
   log.querySelectorAll('[data-act=crisismap]').forEach((b) => b.onclick = () => store.set('st_map_free', 1));
-  const sb = $('#sendBtn'); if (sb) sb.disabled = busy;
+  const sb = $('#sendBtn'); if (sb) sb.disabled = busy || typing;
   scrollToEnd(true);
 }
 
@@ -252,12 +273,12 @@ function renderChatLog() {
 const STORIES = [
   { tags: ['覺得自己沒那麼嚴重'], surface: '#看似正常卻好累', title: '「我又沒怎樣，只是每天都好累」', who: '台北・27歲行銷企劃｜曾猶豫半年才踏進諮商室', count: 128, excerpt: '我一直覺得要「很嚴重」才配去諮商。後來才發現，那份說不出口的累本身就值得被處理。', pos: 'left:3%;top:4%;width:23.8%;animation-delay:0s',
     full: ['工作做得完、朋友也照常見，看起來什麼都正常。但每天早上睜開眼，第一個念頭都是「又要開始了」。我上網查過諮商，可是總覺得：比我辛苦的人那麼多，我去佔一個位置好像不太好意思。', '第一次去，我花了十分鐘解釋「我其實沒有很嚴重」。心理師聽完只說：「你很努力在確認自己有沒有資格來，這件事本身好像就很累。」那一刻我突然鼻酸。後來我們每次聊的，都是很日常的小事。', '不用等到崩潰才去。你覺得「好像有點卡」的時候，就已經是很好的時機了。'] },
-  { tags: ['職場無力感'], surface: '#下班後的空白', title: '「下班後在車上發呆半小時，才敢回家」', who: '新北・33歲工程師｜第一次諮商就哭了', count: 96, excerpt: '我以為我只是不夠抗壓。心理師沒有叫我加油，只問我：那半小時裡，你在想什麼？', pos: 'left:30%;top:0;width:20.6%;animation-delay:-3s' },
-  { tags: ['關係裡的委屈'], surface: '#習慣委屈求全', title: '「我總是那個說『沒關係』的人」', who: '台中・24歲研究生｜諮商三個月', count: 152, excerpt: '原來「沒關係」說太多次，身體會先替你喊累。第一次練習說「我其實有點在意」。', pos: 'left:53%;top:8%;width:25.5%;animation-delay:-6s' },
-  { tags: ['第一次用免費諮商'], surface: '#青壯世代方案', title: '「免費諮商，真的不用證明自己很慘」', who: '高雄・29歲護理師｜用完 3 次免費諮商', count: 87, excerpt: '打電話預約前我準備了一大段解釋，結果櫃台只問我方便的時間。', pos: 'left:79%;top:1.4%;width:19.7%;animation-delay:-2s' },
-  { tags: ['職場無力感'], surface: '#腦中停不下來', title: '「主管一句話，我能反覆想一整晚」', who: '桃園・31歲業務｜猶豫一年才預約', count: 74, excerpt: '諮商沒有讓主管變好，但讓我知道那些聲音不全是事實。', pos: 'left:13%;top:54%;width:21.4%;animation-delay:-5s' },
-  { tags: ['第一次用免費諮商', '覺得自己沒那麼嚴重'], surface: '#擔心留下紀錄', title: '「怕被家人知道，所以一直不敢去」', who: '台南・22歲大學生｜去了學校諮商中心', count: 110, excerpt: '心理師第一次見面就先跟我說明保密原則，我才敢把話說完。', pos: 'left:40%;top:56.8%;width:23%;animation-delay:-8s' },
-  { tags: ['關係裡的委屈', '覺得自己沒那麼嚴重'], surface: '#假裝沒事', title: '「分手後笑得很正常，只有我知道不正常」', who: '台北・35歲設計師｜諮商半年', count: 63, excerpt: '我以為時間會處理一切。諮商讓我允許自己難過，而不是趕快好起來。', pos: 'left:68%;top:54%;width:22.2%;animation-delay:-4s' }
+  { tags: ['職場無力感'], surface: '#下班後的空白', title: '「下班後在車上發呆半小時，才敢回家」', who: '新北・33歲工程師｜第一次諮商就哭了', count: 96, excerpt: '我以為我只是不夠抗壓。心理師沒有叫我加油，只問我：那半小時裡，你在想什麼？', pos: 'left:30%;top:0;width:20.6%;animation-delay:-3s', full: ["每天下班把車停進地下室，我都會在車上坐半小時，什麼也不做，就是發呆。家裡沒有人逼我，可是一想到上樓要打起精神說話，就覺得沒有力氣。我以為是自己不夠抗壓，同事都撐得住，為什麼我不行。", "是太太先幫我查了公司的員工協助方案。第一次諮商，我才講到「在車上坐半小時」就哭了，自己都嚇一跳。心理師沒有叫我加油，只問我：那半小時裡，你在想什麼？我才發現，那是我一天裡唯一不用回應任何人的時間。", "如果你也有一段「不敢回家」或「不想開口」的空白，那不是你軟弱，可能是你已經撐了很久。不用等到撐不住才去，說出來，會比你想像的輕鬆一點。"] },
+  { tags: ['關係裡的委屈'], surface: '#習慣委屈求全', title: '「我總是那個說『沒關係』的人」', who: '台中・24歲研究生｜諮商三個月', count: 152, excerpt: '原來「沒關係」說太多次，身體會先替你喊累。第一次練習說「我其實有點在意」。', pos: 'left:53%;top:8%;width:25.5%;animation-delay:-6s', full: ["朋友臨時放鴿子，我說沒關係；組員把報告丟給我，我也說沒關係。久了大家都覺得我很好相處，只有我知道，每次說完都會悶好幾天，晚上睡不好、胃也常常痛。", "是學校諮商中心的海報讓我鼓起勇氣預約。心理師陪我一起回想：第一次學會說「沒關係」是什麼時候？我們每週練習一件小事，從跟室友說「這週換你倒垃圾」開始。第一次說出「我其實有點在意」時，我緊張到手在抖，結果對方只說：「好啊，抱歉沒注意到。」", "「沒關係」說太多次，身體會先替你喊累。你的在意也是很重要的，不用全部吞下去。"] },
+  { tags: ['第一次用免費諮商'], surface: '#青壯世代方案', title: '「免費諮商，真的不用證明自己很慘」', who: '高雄・29歲護理師｜用完 3 次免費諮商', count: 87, excerpt: '打電話預約前我準備了一大段解釋，結果櫃台只問我方便的時間。', pos: 'left:79%;top:1.4%;width:19.7%;animation-delay:-2s', full: ["輪班兩年，我常常下班後一個人哭，可是又覺得自己只是累，沒有到需要看心理師的程度。聽說有 3 次免費諮商的方案，我第一個念頭是：會不會要證明自己很嚴重才能用？", "打電話預約前，我在紙上寫了一大段解釋，準備說服對方我「有資格」。結果櫃台只問我方便的時間。第一次見面，心理師先說明保密，然後問我最近睡得好嗎。三次聊下來，我學會在下班路上幫自己留一點「關機時間」，也決定之後自費繼續談。", "免費資源就是為了像我們這樣「還撐得住、但很累」的人設計的。不用先證明自己很慘，覺得需要，就可以去用。"] },
+  { tags: ['職場無力感'], surface: '#腦中停不下來', title: '「主管一句話，我能反覆想一整晚」', who: '桃園・31歲業務｜猶豫一年才預約', count: 74, excerpt: '諮商沒有讓主管變好，但讓我知道那些聲音不全是事實。', pos: 'left:13%;top:54%;width:21.4%;animation-delay:-5s', full: ["主管在會議上一句「這個你再想想」，我可以在腦中重播一整晚，從「是不是我做錯了」想到「我是不是不適合這份工作」。隔天上班又裝沒事，但其實很怕再被點名。", "猶豫了一年，我才預約諮商。心理師請我把那些反覆出現的句子寫下來，一句一句看：哪些是主管真的說的，哪些是我自己補上去的。我才發現，大部分最傷人的話，其實是我自己對自己說的。", "諮商沒有讓主管變好，但讓我知道，腦中那些聲音不全是事實。如果你也常常被一句話困住一整晚，可以找個人一起把它拆開來看。"] },
+  { tags: ['第一次用免費諮商', '覺得自己沒那麼嚴重'], surface: '#擔心留下紀錄', title: '「怕被家人知道，所以一直不敢去」', who: '台南・22歲大學生｜去了學校諮商中心', count: 110, excerpt: '心理師第一次見面就先跟我說明保密原則，我才敢把話說完。', pos: 'left:40%;top:56.8%;width:23%;animation-delay:-8s', full: ["我家覺得看心理師就是「有病」。大二那年我常常失眠、上課一直分心，很想找人聊，卻怕留下紀錄被家人知道，也怕以後影響找工作，所以一直拖著。", "後來室友陪我走到學校諮商中心門口。心理師第一次見面就先說明保密原則：什麼情況會保密、什麼情況例外，紀錄也不會讓家人或老師看到。聽完我才敢把話說完。那學期我去了八次，期末失眠慢慢好了。", "擔心隱私很正常，你可以第一次見面就直接問心理師保密怎麼做。學校諮商中心是免費的，也是很好的第一步。"] },
+  { tags: ['關係裡的委屈', '覺得自己沒那麼嚴重'], surface: '#假裝沒事', title: '「分手後笑得很正常，只有我知道不正常」', who: '台北・35歲設計師｜諮商半年', count: 63, excerpt: '我以為時間會處理一切。諮商讓我允許自己難過，而不是趕快好起來。', pos: 'left:68%;top:54%;width:22.2%;animation-delay:-4s', full: ["分手後我照常上班、跟朋友吃飯，大家都說我恢復得很快。可是一個人回到家，就會對著手機發呆到半夜，連聽到某首歌都會突然掉眼淚。", "朋友推薦我去諮商的時候，我還說「這種事時間久了就會好」。第一次去，我習慣性地邊笑邊講，心理師停下來問我：你現在其實很難過，對嗎？那一刻我才哭出來。半年裡，我們慢慢整理那段關係，也整理我為什麼總覺得要趕快好起來。", "你不用急著好起來。允許自己難過，本身就是在照顧自己。"] }
 ];
 const sv = { tag: '全部', view: 'drift' };
 function pageStories() {
