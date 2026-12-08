@@ -69,7 +69,7 @@ function report() { if (!chat.session) return; fetch('/api/session', { method: '
 let busy = false;
 async function askAI(onText) {
   const body = { mode: chat.mode, q: chat.q, quiz: chat.quiz, card: chat.card != null ? { name: DECK[chat.card].name, en: DECK[chat.card].en, kw: DECK[chat.card].kw, meaning: chat.rev ? DECK[chat.card].rev : DECK[chat.card].up, rev: chat.rev } : null,
-    messages: chat.msgs.filter((m) => (m.t === 'me' || m.t === 'ai' || m.t === 'seed') && !m.live).map((m) => ({ role: m.t === 'ai' ? 'assistant' : 'user', content: m.text })) };
+    messages: chat.msgs.filter((m) => (m.t === 'me' || m.t === 'ai' || m.t === 'seed') && !m.live).map((m) => ({ role: m.t === 'ai' ? 'assistant' : 'user', content: m.text, seed: m.t === 'seed' || undefined })) };
   const r = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   if (!r.ok || (r.headers.get('content-type') || '').includes('json')) { const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || '連線失敗'); onText(d.text || ''); return d.text || ''; }
   const reader = r.body.getReader(); const dec = new TextDecoder(); let full = '';
@@ -221,7 +221,7 @@ function renderChatLog() {
       <div class="row"><a class="btn-l" href="tel:1925">撥打 1925 安心專線（24 小時）</a><a class="btn-l" href="#map" data-act="crisismap">附近的免費心衛中心</a></div></div>`;
     if (m.t === 'offer') return chat.transferred || m.dismissed ? '' : `<div class="ccard"><strong>要不要讓專業心理師陪你聊？</strong><p>你提到的狀況，很值得由受過訓練的心理師一起陪你看。轉過去一樣是文字對談，剛剛說過的話${chat.card != null ? '和抽到的牌' : ''}都會一起帶過去。</p>
       <div class="row"><button class="btn" type="button" data-act="transfer">好，轉給心理師</button><button class="btn-l" type="button" data-act="dismiss" data-i="${i}">先繼續聊</button></div></div>`;
-    if (m.t === 'wrap') return `<div class="ccard soft"><p class="serif" style="color:#3F5868">聊了一陣子，謝謝你願意說這麼多。想繼續聊也可以，或者看看這些：</p><div class="row">${links(m.mapFirst)}</div></div>`;
+    if (m.t === 'wrap') return `<div class="ccard soft"><p class="serif" style="color:#3F5868">想繼續聊也可以，或者從這裡走下一步：</p><div class="row">${chat.transferred ? '' : '<button class="btn" type="button" data-act="transfer">跟真人心理師聊</button>'}${links(m.mapFirst)}</div></div>`;
     return '';
   }).join('') + (busy ? '<div class="msg ai" aria-label="引導者正在輸入"><span class="dots"><span></span><span></span><span></span></span></div>' : '');
   log.querySelectorAll('[data-act=transfer]').forEach((b) => b.onclick = transfer);
