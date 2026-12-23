@@ -472,7 +472,7 @@ function openCall(p) {
     <div class="callrow"><button class="callbtn" type="button" id="callNo">取消</button><button class="callbtn callbtn-go" type="button" id="callGo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>撥打</button></div></div>`;
   document.body.appendChild(w);
   $('#callNo').onclick = () => w.remove();
-  $('#callGo').onclick = () => { w.querySelector('.callbox').innerHTML = `<div class="callinfo" style="padding:22px 18px"><strong style="font-size:15px;font-weight:500">正在撥打 ${esc(p.name)}…</strong><span style="font-size:12px;color:#A3ABD3">原型模擬，不會真的撥出</span></div>`; setTimeout(() => w.remove(), 1800); };
+  $('#callGo').onclick = () => { w.querySelector('.callbox').innerHTML = `<div class="callinfo" style="padding:22px 18px"><strong style="font-size:15px;font-weight:500">正在撥打 ${esc(p.name)}…</strong><span style="font-size:12px;color:#CDD3EC">原型模擬，不會真的撥出</span></div>`; setTimeout(() => w.remove(), 1800); };
 }
 
 // ============ 頁面：我想聊聊 ============
@@ -802,10 +802,10 @@ function pageMap() {
       <div style="display:flex;flex-direction:column;gap:8px"><span class="badge" style="align-self:flex-start;${badge(sel.kind)}">${typeLabel(sel.kind)}</span><h2 style="font-size:20px;font-weight:500">${esc(sel.name)}</h2><p class="small" style="margin:0">臺北市${esc(sel.district)}・距離 ${sel.dist} km</p></div>
       <div style="display:flex;flex-direction:column;gap:8px"><h3 style="font-size:13px;font-weight:500;color:#BFE6EC">收費與補助</h3><p style="margin:0;font-size:14px;line-height:1.8;color:#EEF1FB">${esc(sel.fee)}</p></div>
       <div style="display:flex;flex-direction:column;gap:12px"><h3 style="font-size:13px;font-weight:500;color:#BFE6EC">駐診心理師</h3>
-        ${sel.team.map((m) => `<div style="display:flex;gap:14px;align-items:flex-start"><span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-weight:500;color:#BFE6EC">${esc(m[0].slice(0, 1))}</span><div style="display:flex;flex-direction:column;gap:6px"><strong style="font-size:14px;font-weight:500">${esc(m[0])}<span style="font-weight:400;color:#A3ABD3">・${esc(m[1])}</span></strong><span style="font-size:12px;color:#BEEBD9">${esc(m[2])}</span><span style="font-size:13px;line-height:1.7;color:#C9D0EC">${esc(m[3])}</span></div></div>`).join('')}</div>
+        ${sel.team.map((m) => `<div style="display:flex;gap:14px;align-items:flex-start"><span aria-hidden="true" style="flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-weight:500;color:#BFE6EC">${esc(m[0].slice(0, 1))}</span><div style="display:flex;flex-direction:column;gap:6px"><strong style="font-size:14px;font-weight:500">${esc(m[0])}<span style="font-weight:400;color:#CDD3EC">・${esc(m[1])}</span></strong><span style="font-size:12px;color:#BEEBD9">${esc(m[2])}</span><span style="font-size:13px;line-height:1.7;color:#C9D0EC">${esc(m[3])}</span></div></div>`).join('')}</div>
       <div style="display:flex;flex-direction:column;gap:12px;padding-top:18px;border-top:1px solid rgba(255,255,255,0.22)"><h3 style="font-size:13px;font-weight:500;color:#BFE6EC">來訪者的真實感受</h3>
         <div class="row" style="gap:6px"><span class="badge" style="background:rgba(191,230,236,.12);color:#BFE6EC;font-weight:400">#不會被批判・42</span><span class="badge" style="background:rgba(150,220,195,0.16);color:#BEEBD9;font-weight:400">#環境讓人放鬆・35</span><span class="badge" style="background:rgba(191,230,236,0.07);color:#EEF1FB;font-weight:400">#預約流程簡單・28</span></div>
-        <blockquote style="margin:0;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.22);font-size:13px;line-height:1.8;color:#EEF1FB">「第一次去很緊張，櫃台給了我一杯熱茶，心理師也沒有催我說話。」<span style="display:block;margin-top:6px;font-size:11px;color:#A3ABD3">匿名・示意評價</span></blockquote></div>
+        <blockquote style="margin:0;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.22);font-size:13px;line-height:1.8;color:#EEF1FB">「第一次去很緊張，櫃台給了我一杯熱茶，心理師也沒有催我說話。」<span style="display:block;margin-top:6px;font-size:11px;color:#CDD3EC">匿名・示意評價</span></blockquote></div>
       <div style="display:flex;gap:10px"><a class="btn-l" style="flex:1;min-height:48px;white-space:nowrap" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((sel.city || mp.city) + sel.district + ' ' + sel.name)}" target="_blank" rel="noopener">開啟 Google 地圖</a><button class="btn" style="flex:1" type="button" data-call>致電預約</button></div>
     </aside></div>` : '';
   if (sheetHtml) { const w = document.createElement('div'); w.innerHTML = sheetHtml; document.body.appendChild(w.firstElementChild); }
@@ -952,7 +952,7 @@ function showGuide() {
     ${gPrivacy ? `<div class="gslide" style="background:rgba(36,41,96,0.9)"><h2 style="font-size:24px">你在這裡說的話，我們這樣保護</h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">${[['不用註冊', '不需要姓名、電話或 Email，打開就能用。'], ['對話去識別化', '後台只看得到匿名編號、關鍵字和一句摘要，不保存完整對話。'], ['不會通知任何人', '不會聯繫你的家人、學校或公司。'], ['AI 不是心理師', '引導者不做診斷。需要時，會帶你找到真人心理師。']].map(([h, p]) => `<div style="padding:18px;border-radius:16px;background:rgba(36,41,96,0.9)"><strong>${h}</strong><p class="muted" style="font-size:14px;margin-top:4px">${p}</p></div>`).join('')}</div>
       <p class="small">若對話中出現可能危及生命安全的內容，我們會優先提供即時的協助資源（1925 安心專線）。</p></div>`
-    : `<div class="gslide"><span class="eyebrow">${s[0]}</span><h2 style="font-size:26px">${s[1]}</h2><p class="serif" style="margin:0;line-height:1.95;color:#EEF1FB;white-space:pre-line">${s[2]}</p><p class="keeper"><span class="moon" aria-hidden="true"></span><span>${s[3]}<small>— 守夜人</small></span></p>${s[4] ? `<a class="btn-l" style="align-self:flex-start" href="#${s[4]}" id="gcta">${ctaText[s[4]]} →</a>` : ''}<span style="align-self:flex-end;font-family:Quicksand,sans-serif;color:#A3ABD3">${gi + 1} / ${SLIDES.length}</span></div>
+    : `<div class="gslide"><span class="eyebrow">${s[0]}</span><h2 style="font-size:26px">${s[1]}</h2><p class="serif" style="margin:0;line-height:1.95;color:#EEF1FB;white-space:pre-line">${s[2]}</p><p class="keeper"><span class="moon" aria-hidden="true"></span><span>${s[3]}<small>— 守夜人</small></span></p>${s[4] ? `<a class="btn-l" style="align-self:flex-start" href="#${s[4]}" id="gcta">${ctaText[s[4]]} →</a>` : ''}<span style="align-self:flex-end;font-family:Quicksand,sans-serif;color:#CDD3EC">${gi + 1} / ${SLIDES.length}</span></div>
     <nav class="gnav" aria-label="翻頁"><button class="garrow" type="button" id="gp" ${gi === 0 ? 'disabled' : ''} aria-label="上一頁">↑</button>${SLIDES.map((x, k) => `<button class="vdot ${k === gi ? 'on' : ''}" type="button" data-g="${k}" aria-label="第 ${k + 1} 頁：${x[1]}"></button>`).join('')}<button class="garrow" type="button" id="gn" ${gi === SLIDES.length - 1 ? 'disabled' : ''} aria-label="下一頁">↓</button></nav>`}
   </div></div>
   <div class="gfloat"><button class="ghost" type="button" id="gpriv">${gPrivacy ? '回到網站導覽' : '我的隱私'}</button><button class="solid" type="button" id="gskip">${gi === SLIDES.length - 1 && !gPrivacy ? '開始探索' : '略過導覽'}</button></div>`;
@@ -994,8 +994,7 @@ function renderFab() {
   const big = [['chat', '我想聊聊', 114, -9, 105, 0], ['qa', '解惑泡泡', 83, 65, 74, -74], ['map', '安心地圖', 9, 96, 0, -105]];
   f.innerHTML = (navOpen ? '<button class="fab-scrim" type="button" id="fabScrim" aria-label="收起選單"></button>' : '') + `<div class="fab-in">
     ${navOpen ? `<nav aria-label="切換頁面">${big.map(([k, l, rr, bb, fx, fy], i) => `<a class="nb nb-big ${r === k ? 'nb-on' : ''}" href="#${k}" ${r === k ? 'aria-current="page"' : ''} style="right:${rr}px;bottom:${bb}px;--fx:${fx}px;--fy:${fy}px;animation-delay:${i * 40}ms"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVI[k]}</svg><span>${l}</span></a>`).join('')}
-      <button class="nb nb-sm" type="button" id="nbHelp" style="right:187px;bottom:72px;--fx:166px;--fy:-70px;animation-delay:140ms"><span>真人<br>陪伴</span></button>
-      <button class="nb nb-sm" type="button" id="nbGuide" style="right:91px;bottom:168px;--fx:70px;--fy:-166px;animation-delay:180ms"><span>導覽</span></button></nav>` : ''}
+      <button class="nb nb-sm" type="button" id="nbHelp" style="right:187px;bottom:72px;--fx:166px;--fy:-70px;animation-delay:140ms"><span>真人<br>陪伴</span></button></nav>` : ''}
     ${hint ? '<span class="navhint" aria-hidden="true">點泡泡換頁</span>' : ''}
     <button class="fab" type="button" id="fabBtn" aria-expanded="${navOpen}" aria-label="${navOpen ? '收起選單' : '打開選單：切換頁面'}">${navOpen ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>' : '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.5c.5 3.9 2.6 6 6.5 6.5-3.9.5-6 2.6-6.5 6.5-.5-3.9-2.6-6-6.5-6.5 3.9-.5 6-2.6 6.5-6.5z"/><circle cx="18.5" cy="17.5" r="1.3"/><circle cx="6" cy="18" r="0.9"/></svg>'}</button></div>`;
   const toggle = () => { navOpen = !navOpen; local.set('st_navhint', 1); renderFab(); };
@@ -1003,7 +1002,6 @@ function renderFab() {
   const sc = $('#fabScrim'); if (sc) sc.onclick = toggle;
   f.querySelectorAll('a.nb').forEach((x) => x.onclick = () => { navOpen = false; setTimeout(renderFab, 0); });
   const hp = $('#nbHelp'); if (hp) hp.onclick = () => { navOpen = false; renderFab(); openHelp(); };
-  const gd = $('#nbGuide'); if (gd) gd.onclick = () => { navOpen = false; renderFab(); gi = 0; gPrivacy = false; showGuide(); };
 }
 function updateHeader() {
   const em = account(); const av = $('#avatarBtn');
@@ -1018,5 +1016,5 @@ function updateHeader() {
 $('#avatarBtn').onclick = () => (account() ? openHistory() : openLogin());
 $('#hdrEnd').onclick = () => endChat();
 render();
-// 一進來直接是塔羅問問題，不自動跳功能介紹（導覽仍可從右下泡泡選單打開）
+// 一進來直接是塔羅問問題，網站導覽已移除
 }

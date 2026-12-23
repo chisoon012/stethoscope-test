@@ -1,4 +1,4 @@
-:root{--bg:#1B1F5C;--bg2:#10133A;--card:rgba(30,34,84,.62);--ink:#EEF1FB;--mute:#C9D0EC;--soft:#A3ABD3;--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.22);--ind:#BFE6EC;--ind2:#A9DCE4;--gold:rgba(191,230,236,.55);--gold-ink:#BFE6EC;--sage:#BEEBD9;--sage-ink:#BEEBD9;--red:#FFB4A3;--panel:#22265C}
+:root{--bg:#1B1F5C;--bg2:#10133A;--card:rgba(30,34,84,.62);--ink:#EEF1FB;--mute:#C9D0EC;--soft:#CDD3EC;--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.22);--ind:#BFE6EC;--ind2:#A9DCE4;--gold:rgba(191,230,236,.55);--gold-ink:#BFE6EC;--sage:#BEEBD9;--sage-ink:#BEEBD9;--red:#FFB4A3;--panel:#22265C}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 html{background:#F4F6F9}
@@ -60,7 +60,7 @@ main.wide{max-width:1240px}
 .spread button{width:52px;height:80px;border-radius:9px;border:1px solid rgba(191,230,236,.7);background:linear-gradient(160deg,#5A6092,#BFE6EC);cursor:pointer;transition:transform .2s}
 .spread button:hover{transform:translateY(-8px)}
 .face{width:150px;height:226px;border-radius:16px;background:var(--card);border:1.5px solid var(--gold);box-shadow:0 20px 44px rgba(6,8,28,0.31);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;animation:flip .6s ease}
-.face b{font:600 24px 'Noto Sans TC',sans-serif}.face i{font:500 11px 'Quicksand',sans-serif;font-style:normal;letter-spacing:.14em;color:#A3ABD3}
+.face b{font:600 24px 'Noto Sans TC',sans-serif}.face i{font:500 11px 'Quicksand',sans-serif;font-style:normal;letter-spacing:.14em;color:#CDD3EC}
 .face.rev .fn{transform:none}.fn{display:flex;flex-direction:column;align-items:center;gap:6px}
 @keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
 
@@ -371,7 +371,7 @@ main,main.wide{padding-bottom:56px!important}
 .msheet.qsheet{gap:14px}
 .row2{display:flex;gap:8px}
 .row2>*{flex:1;justify-content:center;text-align:center}
-.linkbtn{min-height:36px;padding:0 4px;border:none;background:transparent;color:var(--ind);font:500 13px 'Noto Sans TC',sans-serif;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#A3ABD3;cursor:pointer}
+.linkbtn{min-height:36px;padding:0 4px;border:none;background:transparent;color:var(--ind);font:500 13px 'Noto Sans TC',sans-serif;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#CDD3EC;cursor:pointer}
 .entry-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;font-size:13px;color:var(--soft)}
 .endrow{display:flex;justify-content:flex-end;margin:6px 0 -6px}
 .endbtn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,0.09);color:var(--ind);font:500 12.5px 'Noto Sans TC',sans-serif;cursor:pointer;align-self:flex-start}
@@ -452,12 +452,12 @@ select option{color:#1A1E4D}
 .qnav{display:flex;justify-content:center;gap:6px;margin-top:4px}
 .qnav i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.28);transition:width .25s,background .25s}
 .qnav i.on{width:18px;background:#BFE6EC}
-.qhint{margin:10px 0 0;text-align:center;font-size:12px;letter-spacing:.06em;color:#A3ABD3}
+.qhint{margin:10px 0 0;text-align:center;font-size:12px;letter-spacing:.06em;color:#CDD3EC}
 /* 不透明面板 */
 .msheet,.acct-sheet .msheet{background:#22265C!important}
 /* 導覽守夜人 */
 .keeper{margin:0;display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.85;color:#BFE6EC}
-.keeper small{display:block;margin-top:2px;font-size:11.5px;letter-spacing:.12em;color:#A3ABD3}
+.keeper small{display:block;margin-top:2px;font-size:11.5px;letter-spacing:.12em;color:#CDD3EC}
 .keeper .moon{flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#F4FBFC 0 30%,#BFE6EC 60%,rgba(191,230,236,.2) 100%);box-shadow:0 0 12px rgba(191,230,236,.6)}
 .demo-btn{min-height:48px;border-radius:999px;border:1px dashed rgba(191,230,236,.6);background:rgba(191,230,236,.08);color:#BFE6EC;font:500 15px 'Noto Sans TC',sans-serif;cursor:pointer}
 .dock{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5;margin:10px -16px 0;padding:10px 16px 6px;background:linear-gradient(to top,rgba(22,26,72,.96) 72%,rgba(22,26,72,0))}
@@ -468,7 +468,7 @@ select option{color:#1A1E4D}
 .mf .sel{background-color:transparent!important}
 .mf{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.22)!important}
 .gslide{background:linear-gradient(160deg,#1B1F5C 0%,#3B3A80 60%,#4D6F92 100%)!important;color:#EEF1FB}
-.gslide .eyebrow{color:#A3ABD3}
+.gslide .eyebrow{color:#CDD3EC}
 body:has(.msheet-wrap) .fabwrap,body:has(#layer .overlay) .fabwrap,body:has(.acct-sheet) .fabwrap{display:none}
 body.sky-moon::before{background-position:center -70px}
 .gfloat .ghost{color:#EEF1FB!important;border-color:rgba(255,255,255,.3)!important;background:rgba(255,255,255,.08)!important}
@@ -533,3 +533,34 @@ body::before,body.sky-moon::before{inset:auto;top:0;left:0;right:0;height:100vh;
 .chat-note{margin-bottom:calc(96px + env(safe-area-inset-bottom))!important}
 .qa-sheet{background:rgba(34,38,92,0.88)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:12px 22px 30px!important;gap:12px}
 .qa-x{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.22);background:transparent;color:#C9D0EC;cursor:pointer;display:grid;place-items:center}
+
+/* ===== v7.2：Safari 底部、可讀性 ===== */
+/* Safari：輸入區的深色底一路延伸到螢幕最下方，不再有一條接縫；底部說明字浮在上面 */
+.dock::before{top:-28px;bottom:calc(-120px - env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(14,12,30,0) 0,rgba(14,12,30,.86) 26px,rgba(14,12,30,.92) 100%)!important}
+.chat-note{position:relative;z-index:6;color:#C9D0EC!important}
+/* 直接疊在背景上的字：加淡陰影、顏色提亮 */
+h1,h2.serif,.eyebrow,.muted,.small,.tcap,.tq-line,.chat-note,.qa-head,.navhint{text-shadow:0 1px 10px rgba(10,10,35,.75),0 0 2px rgba(10,10,35,.5)}
+.muted{color:#D7DCF2!important}.eyebrow{color:#D9DEF5!important}
+/* 快速回覆：底色加深 */
+.qchips-chat .qchip{background:rgba(20,18,50,.72)!important}
+/* 安心地圖：篩選列、清單卡片、機構資訊改成不透明深藍 */
+.mfilter .mf{background:rgba(26,24,62,.88)!important;border-color:rgba(255,255,255,.2)!important}
+.prow{background:rgba(26,24,62,.86)!important;border-color:rgba(255,255,255,.18)!important}
+.prow.on{border-color:#BFE6EC!important;box-shadow:0 0 0 3px rgba(191,230,236,.18)!important}
+.msheet:not(.logsheet):not(.qsheet){background:#22265C!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* 解惑泡泡：泡泡裡的字加底色與陰影 */
+.qb{background-color:rgba(26,24,62,.42)!important;text-shadow:0 1px 6px rgba(10,10,35,.8)}
+.qa-sheet{background:#22265C!important}
+.tcap{color:#F6E2BE!important;font-weight:500;text-shadow:0 1px 12px rgba(10,10,35,.9),0 0 3px rgba(10,10,35,.7)!important}
+[aria-label="機構分布星軌圖"]{background:radial-gradient(circle at 50% 55%,#33386F 0%,#262A62 55%,#20245A 100%)!important}
+.prow{background:rgba(26,24,62,.95)!important}
+#locate{background:rgba(26,24,62,.9)!important;color:#BEEBD9!important;border-color:rgba(150,220,195,.6)!important}
+.qline{background:rgba(20,18,50,.62);border-radius:16px;padding-left:14px!important;border-bottom-color:rgba(255,255,255,.35)!important}
+.qline input::placeholder{color:#C9D0EC!important;opacity:1}
+/* v7.3：地圖卡片改成暖一點的深紫，跟夕陽比較搭 */
+.mfilter .mf{background:rgba(43,33,66,.88)!important}
+.prow{background:rgba(43,33,66,.95)!important}
+.prow.on{background:rgba(52,40,78,.97)!important}
+#locate{background:rgba(43,33,66,.9)!important}
+[aria-label="機構分布星軌圖"]{background:radial-gradient(circle at 50% 55%,#3E3058 0%,#2D2345 55%,#241B38 100%)!important}
+.msheet:not(.logsheet):not(.qsheet){background:#2B2142!important}
