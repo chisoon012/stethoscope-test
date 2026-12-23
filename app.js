@@ -91,8 +91,18 @@ async function askAI(onText) {
   return full;
 }
 // 捲到最新一則，並讓它停在下方輸入框的上面（輸入框固定在底部，會蓋住最後一則）
+function fitChat() {
+  const on = document.documentElement.classList.contains('chatmode'); const log = $('#log'); if (!on || !log) return;
+  window.scrollTo(0, 0);
+  const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  const dk = document.querySelector('.dock'); const note = document.querySelector('.chat-note');
+  const h = vh - log.getBoundingClientRect().top - (dk ? dk.offsetHeight : 0) - (note ? note.offsetHeight + 6 : 0) - 78;
+  log.style.height = Math.max(180, Math.round(h)) + 'px';
+}
+window.addEventListener('resize', fitChat); if (window.visualViewport) window.visualViewport.addEventListener('resize', fitChat);
 function scrollToEnd(smooth) {
   const log = $('#log'); const last = log && log.lastElementChild; if (!last) return;
+  if (document.documentElement.classList.contains('chatmode')) { fitChat(); log.scrollTo({ top: log.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); return; }
   const comp = document.querySelector('.composer'); const dk = document.querySelector('.dock');
   const room = dk ? Math.min(window.innerHeight - 24, dk.getBoundingClientRect().top - 14) : window.innerHeight - (comp ? comp.offsetHeight + 28 : 24);
   const top = window.scrollY + last.getBoundingClientRect().bottom - room;
@@ -509,6 +519,7 @@ function renderChatArea() {
   setTimeout(updateHeader, 0);
   (window.thinkTimers || []).forEach(clearTimeout); window.thinkTimers = [];
   document.querySelectorAll('.chat-hero').forEach((e) => { e.hidden = !hero; });
+  document.documentElement.classList.remove('chatmode');
   const a = $('#chatArea'); if (!a) return;
   if (chat.mode === 'quiz' && !chat.quiz) {
     a.innerHTML = `<div class="panel stage"><h2 style="font-size:24px">還沒有測驗結果</h2><p class="muted">先做一份心理測驗，結果會帶進聊天室，引導者會從你的結果開始陪你聊。</p><a class="btn" href="#check">去做心理測驗</a></div>`; return;
@@ -593,6 +604,7 @@ function renderChatArea() {
     <form class="ask composer" id="sendForm" ${chat.ended ? 'hidden' : ''}><label for="msg" hidden>輸入你想說的話</label><input id="msg" autocomplete="off" placeholder="想到什麼就寫什麼，一個詞也可以…"><button class="send-ic" type="submit" id="sendBtn" aria-label="送出"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form></div>
     <p class="chat-note">AI 引導者不是心理師・有立即危險請撥 1925 或 119</p>`;
   const rd = $('#redraw'); if (rd) rd.onclick = () => { if (chat.msgs.length > 2 && !confirmSwitch()) return; resetChat('tarot'); pageChat(); };
+  document.documentElement.classList.add('chatmode'); fitChat();
   $('#sendForm').onsubmit = (e) => { e.preventDefault(); const t = $('#msg').value.trim(); if (!t || busy || typing || chat.ended) return; $('#msg').value = ''; sendMsg(t); };
   renderChatLog();
 }
@@ -975,6 +987,7 @@ function render() {
   document.querySelectorAll('#tabbar .tb').forEach((a) => { const on = a.dataset.r === r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   document.querySelectorAll('#tabsnav .nl').forEach((a) => { const on = a.dataset.r === r; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   app.style.animation = 'none'; void app.offsetWidth; app.style.animation = '';
+  document.documentElement.classList.remove('chatmode');
   PAGES[r]();
   window.scrollTo(0, 0);
   const hasChat = chat.msgs.some((m) => m.t === 'me');

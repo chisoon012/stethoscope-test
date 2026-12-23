@@ -564,3 +564,10 @@ h1,h2.serif,.eyebrow,.muted,.small,.tcap,.tq-line,.chat-note,.qa-head,.navhint{t
 #locate{background:rgba(43,33,66,.9)!important}
 [aria-label="機構分布星軌圖"]{background:radial-gradient(circle at 50% 55%,#3E3058 0%,#2D2345 55%,#241B38 100%)!important}
 .msheet:not(.logsheet):not(.qsheet){background:#2B2142!important}
+/* v7.4：聊天畫面像原型一樣，只有中間的對話區上下滑，整個頁面不動（Safari 也一樣） */
+html.chatmode,html.chatmode body{height:100%;overflow:hidden;overscroll-behavior:none}
+html.chatmode main#app{padding-bottom:0!important}
+html.chatmode #log{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:8px!important;padding-bottom:12px!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 calc(100% - 10px),transparent 100%)}
+html.chatmode #log::-webkit-scrollbar{display:none}
+html.chatmode .dock{position:relative!important;bottom:auto!important;margin-top:6px!important}
+html.chatmode .chat-note{margin-bottom:0!important}
